@@ -27,4 +27,8 @@ The FastAPI setup is in `app/main.py`. Task models are in `app/schemas.py` and t
 
 Copy `.env.example` to `.env` for local configuration when needed. Keep `.env` out of Git.
 
-Tests will run with `python -m pytest -v` once the validation tests have been added.
+## Validation and tests
+
+Titles are trimmed and must contain 1 to 200 characters. Descriptions are optional and limited to 2,000 characters. Status is `todo`, `in_progress` or `done`. Extra fields are rejected. Invalid input returns 422, and a valid but unknown ID returns 404.
+
+Run `python -m pytest -v` from the project root.
