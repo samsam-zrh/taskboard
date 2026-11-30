@@ -24,12 +24,15 @@ def test_missing_task(client, method):
     assert client.request(method, "/tasks/99", **kwargs).status_code == 404
 
 
-def test_id_must_be_positive(client):
-    assert client.get("/tasks/0").status_code == 422
+@pytest.mark.parametrize("method", ["GET", "PATCH", "DELETE"])
+@pytest.mark.parametrize("task_id", ["0", "-1", "abc"])
+def test_id_must_be_positive(client, method, task_id):
+    kwargs = {"json": {"status": "done"}} if method == "PATCH" else {}
+    assert client.request(method, f"/tasks/{task_id}", **kwargs).status_code == 422
 
 
 def test_patch_status(client):
-    task = client.post("/tasks", json={"title": "Read"}).json()
+    task = client.post("/tasks", json={"title": "Read", "description": "Keep this"}).json()
     response = client.patch(f"/tasks/{task['id']}", json={"status": "done"})
     assert response.status_code == 200
     assert response.json() == {**task, "status": "done"}
