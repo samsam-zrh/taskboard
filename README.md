@@ -13,6 +13,8 @@ python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+On Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` to activate the environment.
+
 Open http://127.0.0.1:8000/docs to try the API. Use `GET /health` to check that the server is running.
 
 | Method | Path | Action |
@@ -30,5 +32,7 @@ Copy `.env.example` to `.env` for local configuration when needed. Keep `.env` o
 ## Validation and tests
 
 Titles are trimmed and must contain 1 to 200 characters. Descriptions are optional and limited to 2,000 characters. Status is `todo`, `in_progress` or `done`. Extra fields are rejected. Invalid input returns 422, and a valid but unknown ID returns 404.
+
+PATCH keeps omitted fields unchanged. An explicit null for title or status is rejected.
 
 Run `python -m pytest -v` from the project root.
