@@ -47,3 +47,13 @@ def test_delete_task(client):
     url = f"/tasks/{task['id']}"
     assert client.delete(url).status_code == 204
     assert client.get(url).status_code == 404
+
+
+def test_read_tasks(client):
+    assert client.get("/tasks").json() == []
+    task = client.post("/tasks", json={"title": "Read the TD"}).json()
+
+    assert client.get("/tasks").json() == [task]
+    response = client.get(f"/tasks/{task['id']}")
+    assert response.status_code == 200
+    assert response.json() == task
