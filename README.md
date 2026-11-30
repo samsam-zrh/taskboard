@@ -1,0 +1,30 @@
+# TaskBoard
+
+A small FastAPI app for managing tasks. Tasks are stored in memory and reset when the app restarts.
+
+## Run locally
+
+Use Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000/docs to try the API. Use `GET /health` to check that the server is running.
+
+| Method | Path | Action |
+| --- | --- | --- |
+| POST | /tasks | Create a task |
+| GET | /tasks | List tasks |
+| GET | /tasks/{task_id} | Read a task |
+| PATCH | /tasks/{task_id} | Update the fields provided |
+| DELETE | /tasks/{task_id} | Delete a task |
+
+The FastAPI setup is in `app/main.py`. Task models are in `app/schemas.py` and the routes are in `app/routers/tasks.py`.
+
+Copy `.env.example` to `.env` for local configuration when needed. Keep `.env` out of Git.
+
+Tests will run with `python -m pytest -v` once the validation tests have been added.
