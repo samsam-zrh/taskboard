@@ -1,5 +1,7 @@
 # TaskBoard
 
+[![CI](https://github.com/samsam-zrh/taskboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samsam-zrh/taskboard/actions/workflows/ci.yml)
+
 A small FastAPI app for managing tasks. Tasks are stored in memory and reset when the app restarts.
 
 ## Run locally

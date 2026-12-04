@@ -8,6 +8,7 @@ venv/
 *.pem
 *.key
 .pytest_cache/
+reports/
 .coverage
 htmlcov/
 coverage/
