@@ -43,4 +43,25 @@ flowchart LR
 
 ## 2. Threats
 
+L = likelihood, I = impact (1 to 3, scale from the lab), Risk = L × I. Scores are for main as it is today, so they take into account what we already did in sessions 1 and 2. When two threats have the same risk, we put first the ones about secrets and code.
+
+| ID | Element | STRIDE | Threat | L | I | Risk | Response |
+|----|---------|--------|--------|---|---|------|----------|
+| T1 | F1 Client → API | S | Anyone on the Internet can call every /tasks endpoint, there is no authentication. They can read, edit and delete all the tasks. | 3 | 3 | 9 | Mitigate: API key on /tasks (Step 4) |
+| T2 | Tasks DB | D | Title and description are limited, but not the number of tasks. A script that sends POST /tasks in a loop fills the memory until the app crashes (we tested 20 000 tasks, all accepted). | 3 | 3 | 9 | Mitigate: maximum number of tasks in the store |
+| T3 | GitHub repository | I | Someone commits a real API key (in .env, a test or the README). The repo is public, so anyone can find it, and it stays in the history even if we delete the file. | 2 | 3 | 6 | Mitigate: .gitignore and .env.example (already there) + secret scanning |
+| T4 | GitHub Actions runner | T | requirements.txt has no pinned versions and the lint job installs ruff without a version. A compromised or typosquatted package would run on the runner at the next pipeline, and later in prod. | 2 | 3 | 6 | Mitigate: pin versions with hashes + pip-audit (SCA session) |
+| T5 | F1 Client → API | I | If the API is reachable in plain HTTP, someone on the same network (public wifi) can read the API key and the tasks, then reuse the key. | 2 | 3 | 6 | Transfer: TLS handled by the hosting platform (session 5) |
+| T6 | TaskBoard API | E | With one shared key, any client can edit or delete the tasks of the others. IDs are sequential so they are easy to guess (OWASP API1, BOLA). | 2 | 3 | 6 | Accept (see section 3) |
+| T7 | TaskBoard API | D | The body is read and parsed before any check, even without a key: a 30 MB body takes about 40 times longer to get its answer. With many big requests the API slows down for everyone, and there is no rate limit. | 3 | 2 | 6 | Mitigate: body size limit and rate limit on the reverse proxy (session 5) |
+| T8 | Tasks DB | D | Tasks are only in memory. A crash or a redeploy deletes everything and there is no backup. | 2 | 3 | 6 | Accept (see section 3) |
+| T9 | Logs | R | When a task is deleted, nothing is logged. We can't know which task was deleted or when. | 2 | 2 | 4 | Mitigate: log each delete with the task id and the time |
+| T10 | TaskBoard API | E | If TASKBOARD_API_KEY is missing or empty on the server and the check lets requests through (fail open), the API is open to everyone again. | 1 | 3 | 3 | Mitigate: fail closed, 503 when no key is configured (Step 4) |
+| T11 | F6 Developer → GitHub | T | Someone pushes directly on main or merges a red PR. The ruleset already blocks it (PR + 1 approval + 4 required checks), but an admin of the repo can still change the ruleset. | 1 | 3 | 3 | Mitigate: ruleset on main (already in place) |
+| T12 | GitHub Actions runner | E | A malicious step uses the GITHUB_TOKEN to push code or tags on the repo. | 1 | 3 | 3 | Mitigate: permissions: contents: read and persist-credentials: false (already in place) |
+| T13 | GitHub Actions runner | T | An action tag (like @v6) is moved to malicious code, as with tj-actions/changed-files in March 2025. Our actions are pinned by SHA, but nobody updates the pins. | 1 | 2 | 2 | Mitigate: SHA pins (already in place) + Dependabot for the actions |
+
 ## 3. Accepted risks
+
+- T6: only our team uses TaskBoard for now, so one shared key is fine. We will add one key per user and an owner check when we add accounts.
+- T8: keeping tasks in memory is the course choice for now and they are only test data. We will look at it again when we add a database, at the latest before deploying in session 5.
