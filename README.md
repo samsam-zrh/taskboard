@@ -19,6 +19,8 @@ On Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` to activate the enviro
 
 Open http://127.0.0.1:8000/docs to try the API. Use `GET /health` to check that the server is running.
 
+Every `/tasks` request needs the `X-API-Key` header. The server reads the expected key from `TASKBOARD_API_KEY` (see `.env.example`).
+
 | Method | Path | Action |
 | --- | --- | --- |
 | POST | /tasks | Create a task |
