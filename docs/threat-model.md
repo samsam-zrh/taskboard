@@ -65,3 +65,12 @@ L = likelihood, I = impact (1 to 3, scale from the lab), Risk = L × I. Scores a
 
 - T6: only our team uses TaskBoard for now, so one shared key is fine. We will add one key per user and an owner check when we add accounts.
 - T8: keeping tasks in memory is the course choice for now and they are only test data. We will look at it again when we add a database, at the latest before deploying in session 5.
+
+## 4. Review
+
+- F1 now shows the key for /tasks. /health stays public. The database and deployment are still planned.
+- All six STRIDE categories are covered. The client and developer appear through F1 and F6. The other five elements have their own entries.
+- For scores of 6 or more, T1 is mitigated for clients without a key. T2, T3, T4 and T7 still need work. The host will handle HTTPS (T5). We accepted T6 and T8 for this lab.
+- The five tests in tests/test_auth.py check SR-1. With the temporary change, the API returned 200 instead of 503 and [CI failed](https://github.com/samsam-zrh/taskboard/actions/runs/50252625794). The tests passed again after the revert.
+- We should review the model when we add user accounts or deploy the API.
+- Amine pointed out that the runner downloads packages. The first diagram missed this dependency, which matters for T4.
