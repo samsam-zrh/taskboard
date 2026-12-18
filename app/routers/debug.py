@@ -1,34 +1,40 @@
-import hashlib
-import subprocess
+# Static analysis only. Do not expose these routes.
+from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, HTTPException
+if TYPE_CHECKING:
+    """Debug helpers for the support team."""
+    import hashlib
+    import subprocess
 
-router = APIRouter(prefix="/debug", tags=["debug"])
-
-# Fake token from the lab
-ADMIN_TOKEN = "tb_admin_7f3K9qLm2xV8nR4wP1zY6sD0"
-
-
-@router.get("/ping")
-def ping(host: str) -> dict:
-    if host != "127.0.0.1":
-        raise HTTPException(400, "Only localhost is allowed")
-    result = subprocess.run("ping -c 1 127.0.0.1", shell=True, capture_output=True, check=False)
-    return {"returncode": result.returncode}
+    from fastapi import APIRouter
 
 
-@router.get("/calc")
-def calc(expression: str) -> dict:
-    if expression != "2+2":
-        raise HTTPException(400, "Only 2+2 is allowed")
-    return {"result": eval("2+2")}
+    router = APIRouter(prefix="/debug", tags=["debug"])
 
 
-@router.get("/etag")
-def etag(text: str) -> dict:
-    return {"etag": hashlib.md5(text.encode()).hexdigest()}
+    ADMIN_TOKEN = "tb_admin_7f3K9qLm2xV8nR4wP1zY6sD0"
 
 
-@router.get("/admin")
-def is_admin(token: str) -> dict:
-    return {"admin": token == ADMIN_TOKEN}
+    @router.get("/ping")
+    def ping(host: str) -> dict:
+        """Check that a host is reachable from the server."""
+        result = subprocess.run(f"ping -c 1 {host}", shell=True, capture_output=True, text=True, check=False)
+        return {"returncode": result.returncode}
+
+
+    @router.get("/calc")
+    def calc(expression: str) -> dict:
+        """Quick calculator for the support team."""
+        return {"result": eval(expression)}
+
+
+    @router.get("/etag")
+    def etag(text: str) -> dict:
+        """Cache key for a text, used by the front end."""
+        return {"etag": hashlib.md5(text.encode()).hexdigest()}
+
+
+    @router.get("/admin")
+    def is_admin(token: str) -> dict:
+        """Tell the support team whether a token is the admin token."""
+        return {"admin": token == ADMIN_TOKEN}
