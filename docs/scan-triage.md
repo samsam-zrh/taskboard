@@ -45,3 +45,11 @@ Who can read that commit today? The repo is public, so anyone on the Internet, p
 If the token were real, why is deleting the line or rewriting the history not enough? Copies already exist (clones, forks, caches, people who saw it), so the token must be treated as leaked: revoke it, create a new one, keep it in an environment variable, then clean the history if we want.
 
 Would GitHub secret scanning recognise `tb_admin_...`? No, it only knows the formats of known providers (AWS, Stripe, GitHub tokens...). Here even the default gitleaks rules missed it. One tool with its default config is not enough: we need more than one tool, and rules for our own formats.
+
+## Limits
+
+- Gitleaks caught our example of T3 with the custom rule. pip-audit found known issues in a dependency, related to T4. It cannot tell if a new package is malicious.
+- For T6 we need a test with two users. The scanners don't know who owns each task.
+- Bandit flagged two risks we missed (T14 and T15). The original sample was isolated for scanning, so the unsafe calls were not reachable over HTTP.
+- We counted one false positive in the app (F3). Too many would make people ignore real alerts.
+- If we missed a real issue rated Low like a hardcoded password, we would lower the severity threshold for app code.
