@@ -15,3 +15,13 @@ B101 (assert): in the app code, asserts are removed when Python runs with `-O`, 
 | F5 | Bandit | B404 | app/routers/debug.py:7 | Low / High | Fix (removed) | Only a warning about importing subprocess. It goes away with F1 since we don't use subprocess anymore. | PR #10 |
 
 B105 and the `-ll` gate: no, B105 is Low so `bandit -r app -ll -ii` would have let the hardcoded token pass. gitleaks (step 4) is better placed for that, and it also looks at the Git history.
+
+## pip-audit (SCA)
+
+| ID | Tool | Package | Findings | Decision | Reason | Fixed in |
+|----|------|---------|----------|----------|--------|----------|
+| F6 | pip-audit | Jinja2 3.1.2 | PYSEC-2026-1471, PYSEC-2026-1472, PYSEC-2026-1473, PYSEC-2026-1474, PYSEC-2026-1475 | Removed | We checked app/ and found no use of Jinja2. | PR #10 |
+
+[PYSEC-2026-1473](https://osv.dev/vulnerability/PYSEC-2026-1473) lets a user inject HTML attributes and run JavaScript if they control the keys passed to the xmlattr filter. TaskBoard doesn't render HTML with Jinja2, so this doesn't affect our current routes.
+
+After removing Jinja2, pip-audit found no known vulnerabilities and all 30 tests passed.
