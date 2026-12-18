@@ -55,6 +55,8 @@ L = likelihood, I = impact (1 to 3, scale from the lab), Risk = L × I. Scores a
 | T6 | TaskBoard API | E | With one shared key, any client can edit or delete the tasks of the others. IDs are sequential so they are easy to guess (OWASP API1, BOLA). | 2 | 3 | 6 | Accept (see section 3) |
 | T7 | TaskBoard API | D | The body is read and parsed before any check, even without a key: a 30 MB body takes about 40 times longer to get its answer. With many big requests the API slows down for everyone, and there is no rate limit. | 3 | 2 | 6 | Mitigate: body size limit and rate limit on the reverse proxy (session 5) |
 | T8 | Tasks DB | D | Tasks are only in memory. A crash or a redeploy deletes everything and there is no backup. | 2 | 3 | 6 | Accept (see section 3) |
+| T14 | TaskBoard API | E | A debug route could pass user input to a shell. | 2 | 3 | 6 | Removed ping (F1 in scan triage) |
+| T15 | TaskBoard API | E | A calculator using eval could run Python code from a request. | 2 | 3 | 6 | Removed calc (F2 in scan triage) |
 | T9 | Logs | R | When a task is deleted, nothing is logged. We can't know which task was deleted or when. | 2 | 2 | 4 | Mitigate: log each delete with the task id and the time |
 | T10 | TaskBoard API | E | If TASKBOARD_API_KEY is missing or empty on the server and the check lets requests through (fail open), the API is open to everyone again. | 1 | 3 | 3 | Mitigate: fail closed, 503 when no key is configured (Step 4) ([SR-1](security-requirements.md#sr-1)) |
 | T11 | F6 Developer → GitHub | T | Someone pushes directly on main or merges a red PR. The ruleset already blocks it (PR + 1 approval + 4 required checks), but an admin of the repo can still change the ruleset. | 1 | 3 | 3 | Mitigate: ruleset on main (already in place) |

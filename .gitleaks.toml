@@ -1,0 +1,9 @@
+# on garde les règles de base + une règle pour nos tokens tb_xxx_
+[extend]
+useDefault = true
+
+[[rules]]
+id = "taskboard-token"
+description = "TaskBoard token"
+regex = '''tb_[a-z]+_[A-Za-z0-9]{20,}'''
+keywords = ["tb_"]
