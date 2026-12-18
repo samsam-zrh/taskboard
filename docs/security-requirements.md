@@ -5,7 +5,7 @@
 - Threat: T1 (risk 9)
 - Requirement: All /tasks routes return 401 if X-API-Key is missing or wrong. If TASKBOARD_API_KEY is unset or empty on the server, they return 503.
 - ASVS 5.0: V6 Authentication
-- Verified by: not yet. See tests/test_auth.py in step 4.
+- Verified by: tests/test_auth.py (5 tests, run in CI).
 - Abuse story: As an anonymous user, I call GET /tasks to read the list without a key. I get 401 and no tasks.
 
 ## SR-2

@@ -20,7 +20,7 @@ flowchart LR
     ci([GitHub Actions runner])
   end
 
-  client -->|F1 HTTPS requests| api
+  client -->|F1 HTTPS requests + X-API-Key| api
   api -->|F2 JSON responses| client
   api -->|F3 Read and write tasks| db
   db -->|F4 Task data| api
@@ -32,7 +32,7 @@ flowchart LR
 
 | Flow | From → To | What moves | Crosses a boundary? |
 | --- | --- | --- | --- |
-| F1 | Client → API | HTTPS requests to /tasks and /health | Yes |
+| F1 | Client → API | HTTPS requests to /tasks (with X-API-Key) and /health | Yes |
 | F2 | API → Client | Status codes and JSON when applicable | Yes |
 | F3 | API → DB | Queries to read, create, update or delete tasks | No |
 | F4 | DB → API | Tasks and query results | No |
@@ -56,7 +56,7 @@ L = likelihood, I = impact (1 to 3, scale from the lab), Risk = L × I. Scores a
 | T7 | TaskBoard API | D | The body is read and parsed before any check, even without a key: a 30 MB body takes about 40 times longer to get its answer. With many big requests the API slows down for everyone, and there is no rate limit. | 3 | 2 | 6 | Mitigate: body size limit and rate limit on the reverse proxy (session 5) |
 | T8 | Tasks DB | D | Tasks are only in memory. A crash or a redeploy deletes everything and there is no backup. | 2 | 3 | 6 | Accept (see section 3) |
 | T9 | Logs | R | When a task is deleted, nothing is logged. We can't know which task was deleted or when. | 2 | 2 | 4 | Mitigate: log each delete with the task id and the time |
-| T10 | TaskBoard API | E | If TASKBOARD_API_KEY is missing or empty on the server and the check lets requests through (fail open), the API is open to everyone again. | 1 | 3 | 3 | Mitigate: fail closed, 503 when no key is configured (Step 4) |
+| T10 | TaskBoard API | E | If TASKBOARD_API_KEY is missing or empty on the server and the check lets requests through (fail open), the API is open to everyone again. | 1 | 3 | 3 | Mitigate: fail closed, 503 when no key is configured (Step 4) ([SR-1](security-requirements.md#sr-1)) |
 | T11 | F6 Developer → GitHub | T | Someone pushes directly on main or merges a red PR. The ruleset already blocks it (PR + 1 approval + 4 required checks), but an admin of the repo can still change the ruleset. | 1 | 3 | 3 | Mitigate: ruleset on main (already in place) |
 | T12 | GitHub Actions runner | E | A malicious step uses the GITHUB_TOKEN to push code or tags on the repo. | 1 | 3 | 3 | Mitigate: permissions: contents: read and persist-credentials: false (already in place) |
 | T13 | GitHub Actions runner | T | An action tag (like @v6) is moved to malicious code, as with tj-actions/changed-files in March 2025. Our actions are pinned by SHA, but nobody updates the pins. | 1 | 2 | 2 | Mitigate: SHA pins (already in place) + Dependabot for the actions |
